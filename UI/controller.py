@@ -60,4 +60,54 @@ class Controller:
 
     """Implementare la parte di ricerca del cammino minimo"""
     # TODO
+    def handle_cammino_minimo(self, e):
+
+        #controlliamo che il grafo sia stato creato e non sia vuoto
+        if self._model.G is None or self._model.G.number_of_nodes() == 0:
+            self._view.show_alert("crea prima il grafo.")
+            return
+
+        #recuperiamo la soglia
+        try:
+            soglia=float(self._view.txt_soglia.value)
+        except (ValueError,TypeError):
+            self._view.show_alert("Inserisci una soglia valida .")
+            return
+
+        #controlliamo che esistano gli archi
+        min_p, max_p = self._model.get_edges_weight_min_max()
+        if min_p is None:
+            self._view.show_alert("non ci sono rotte da analizzare.")
+            return
+
+        #controliamo che la soglia sia valida
+        if soglia < min_p or soglia > max_p:
+            self._view.show_alert("soglia fuori intervallo")
+            return
+
+        #cerchiamo il cammino minimo
+        cammino=self._model.shortest_path_ricorsivo(soglia)
+
+        #puliamo la visualizzazione precedente
+        self._view.lista_visualizzazione_3.controls.clear()
+
+        if len(cammino)==0:
+            self._view.lista_visualizzazione_3.controls.append( ft.Text("nessun cammino valido trovato"))
+
+        else:
+            self._view.lista_visualizzazione_3.controls.append(
+                ft.Text(f"cammino minimo:")
+                )
+
+            for i in range(len(cammino)-1):
+                u=cammino[i]
+                v=cammino[i+1]
+                peso=self._model.G[u][v]['weight']
+
+                mag_u= self._model.magazzini[u]
+                mag_v=self._model.magazzini[v]
+
+                self._view.lista_visualizzazione_3.controls.append( ft.Text(f"[{u}] {mag_u['nome']} ({mag_u['citta']}) --> [{v}] {mag_v ['nome']} ({mag_v['citta']}) [peso:{peso:.2f}]"))
+
+        self._view.page.update()
 
